@@ -1,7 +1,7 @@
-﻿List<Product> ShoppingList = new List<Product>();
+﻿ShoppingList shoppingList = new ShoppingList();
 
 ShowMenu();
-ChoiceTheAct(ShoppingList);
+ChoiceTheAct(shoppingList);
 
 static void Println(object value)
 {
@@ -19,7 +19,7 @@ static int ReadInt()
 
         catch
         {
-            Println("Ошибка!");
+            Println("Ошибка! Введено некорректное значение");
         }
     }
 }
@@ -32,183 +32,161 @@ static string ReadStr()
 static void ShowMenu()
 {
     Println("=========\nМЕНЮ\n=========");
-    Println($"1. Добавить товар\n2. Показать список\n3. Удалить товар\n4. Найти товар\n5. Показать количество товаров\n6. Очистить список\n7. Изменить количество товара\n0. Выход");
+    Println($"1. Добавить товар\n2. Показать список\n3. Удалить товар\n4. Найти товар\n5. Показать количество товаров\n6. Очистить список\n7. Изменить количество товара\n8. Отсортировать список по количеству товара \n0. Выход");
 }
 
-static void AddToList(List<Product> list)
+static void AddToList(ShoppingList list)
 {
-    string name = "";
-    int count = 0;
+    Println("Введите название товара, который хотите добавить: ");
 
-    while (true)
+    string name = ReadStr();
+
+    Println("Введите количество товара: ");
+
+    int amount = ReadInt();
+
+    if (list.AddProduct(name, amount))
     {
-        Println("Введите название и количество товара, который хотите добавить: ");
-        name = ReadStr();
-        count = ReadInt();
-        
-        if (name.Length == 0 || count <= 0)
-        {
-            Println("Название не должно быть пустым, а количество должно быть больше нуля.");
-            continue;
-        }
-        
-        list.Add(new Product(name, count));
-        return;
+        Println("Товар добавлен.");
+    }
+    else
+    {
+        Println("Такой товар уже существует!");
     }
 }
 
 static void ShowList(List<Product> list)
 {
-    if (list.Count == 0)
-    {
-        Println("Список пуст.");
+    if(list.Count == 0)
+    {    
+        Println("Список пуст");
+        return;
     }
-    else
-    {
-        Println("Список твоаров:");
 
-        foreach(Product el in list)
-        {
-            Println($"{el.Name} - {el.Count}шт.");
-        }
+    foreach(Product el in list)
+    {
+        Println($"{el.Name} - {el.Count}шт.");
     }
 }
 
-static void DeleteProduct(List<Product> list)
+static void DeleteTheProductFromList(ShoppingList list)
 {
-    Println("Введите название товара для удаления:");
-    
-    string name = ReadStr();
-    Product product = FindProduct(list, name);
+    Println("Введите название товара, который хотите удалить:");
 
-    if (product != null)
+    string name = ReadStr();
+    
+    if (list.DeleteProduct(name))
     {
-        list.Remove(product);
         Println("Товар удалён!");
     }
+
+    else 
+    {
+        Println("Товар не найден!");
+    }
+}
+
+static void FindTheProductFromList(ShoppingList list)
+{
+    Println("Введите товар, который хотите найти");
+
+    string name = ReadStr();
+
+    if(list.FindProduct(name) != null)
+    {
+        Println($"Товар \"{name}\" найден");
+    }
+
     else
     {
         Println("Товар не найден!");
     }
 }
 
-static void FindTheProduct(List<Product> list)
+static void ClearListInConsole(ShoppingList list)
 {
-    Println("Введите название товара, который вы ищите: ");
+    list.ClearList();
+    Println("Список очищен.");
+}
+
+static void ChangeCount(ShoppingList shoppingList)
+{
+    Println("Введите название товара, чьё количество вы хотите изменить:");
     
     string name = ReadStr();
 
-    Product product = FindProduct(list, name);
-    if (product != null)
-    {
-        Println($"Товар {product.Name} найден.");
-    }
-    else
+    if (!shoppingList.ContainsProduct(name))
     {
         Println("Товар не найден!");
+        return;
     }
-}
 
-static void ShowCountList(List<Product> list)
-{
-    Println($"Колиечство товаров: {list.Count}");
-}
-
-static void DeleteTheList(List<Product> list)
-{
-    Println("Вы уверены, что хотите удалить список?\n1. Да\n2. Нет");
-
+    Println("Вы хотите: \n1. Добавить колиечство\n2. Уменьшить количество");
+        
     int choice = ReadInt();
 
     switch (choice)
     {
         case 1: 
-            list.Clear();
+            Println("Введите количество, которое хотите добавить: "); 
+            int num = ReadInt(); 
+            if (shoppingList.AddProductCount(name, num))
+            {
+                Println("Количество изменено!");
+            }
+            else
+            {
+                Println("Не удалось изменить количество");
+            }
             break;
-        case 2:
+        case 2: 
+            Println("Введите количество, которое хотите убавить: "); 
+            num = ReadInt(); 
+            if (shoppingList.RemoveProductCount(name, num))
+            {
+                Println("Количество изменено!");
+            }
+            else
+            {
+                Println("Не удалось изменить количество");
+            }
             break;
+        default:
+            Println("Такого действия нет!"); break;
     }
 }
 
-static void ChangeCount(List<Product> list)
+static void ShowProductsSortedByCount(ShoppingList list)
 {
-    Println("Введите название товара, чьё количество вы хотите изменить:");
-    string nameProduct = ReadStr();
+    List<Product> sortedList = list.GetProductsSortedByCount();
 
-    Product product = FindProduct(list, nameProduct);
+    ShowList(sortedList);
+}
 
-    if (product != null) 
+static void ChoiceTheAct(ShoppingList list)
+{
+    Println("Выберите действие: ");
+    
+    while (true)
     {
-        Println("Вы хотите: \n1. Добавить колиечство\n2. Уменьшить количество");
         int choice = ReadInt();
 
         switch (choice)
         {
-            case 1: 
-                Println("Введите количество, которое хотите добавить: "); 
-                int num = ReadInt(); 
-                if (product.Add(num))
-                {
-                    Println($"Количество {product.Name} стало {product.Count}");
-                }
-                else
-                {
-                    Println("Колиечство не может быть отрицтальным или нулём!");
-                }
-                break;
-            case 2: 
-                Println("Введите количество, которое хотите уменьшить: ");
-                int num1 = ReadInt();
-                if (product.Remove(num1))
-                {
-                    Println($"Количество {product.Name} стало {product.Count}шт");
-                }
-                else
-                {
-                    Println("Значение не может быть нулём, отрицательным, или больше самого количества товара!");
-                }
-                break;
-        }   
-    }
-    else
-    {
-        Println("Товар не найден!");
-    }
-}
-
-static void ChoiceTheAct(List<Product> list)
-{
-    Println("Выберите действие: ");
-    int choice = ReadInt();
-
-    switch (choice)
-    {
-        case 0: return;
-        case 1: AddToList(list); break;
-        case 2: ShowList(list); break;
-        case 3: DeleteProduct(list); break;
-        case 4: FindTheProduct(list); break;
-        case 5: ShowCountList(list); break;
-        case 6: DeleteTheList(list); break;
-        case 7: ChangeCount(list); break;
-        default: Println("Данного дейсвтия не существует!"); break;
-    }
-
-    ShowMenu();
-    ChoiceTheAct(list);
-    
-}
-
-static Product FindProduct (List<Product> list, string name)
-{
-    foreach(Product product in list)
-    {
-        if (product.Name == name)
-        {
-            return product;
+            case 0: return;
+            case 1: AddToList(list); break;
+            case 2: ShowList(list.GetProducts()); break;
+            case 3: DeleteTheProductFromList(list); break;
+            case 4: FindTheProductFromList(list); break;
+            case 5: list.ShowCountList(); break;
+            case 6: ClearListInConsole(list); break;
+            case 7: ChangeCount(list); break;
+            case 8: ShowProductsSortedByCount(list); break;
+            default: Println("Данного дейсвтия не существует!"); break;
         }
+
+        ShowMenu();
     }
-    return null;
 }
 
 class Product
@@ -257,5 +235,138 @@ class Product
 
         Count -= amount;
         return true;
+    }
+}
+
+class ShoppingList
+{
+    private List<Product> products = new List<Product> ();
+
+    public bool AddProduct(string name, int count)
+    {
+        
+        if (ContainsProduct(name))
+        {
+            return false;
+        }
+        
+        products.Add(new Product(name, count));
+        return true;
+    }
+
+    public List<Product> GetProducts()
+    {
+        return products;
+    }
+
+    // static void ShowList(List<Product> products)
+    // {
+    //     if (products.Count == 0)
+    //     {
+    //         Console.WriteLine("Список пуст");
+    //         return;
+    //     }
+
+    //     Console.WriteLine("Список товаров:");
+
+    //     foreach (Product el in products)
+    //     {
+    //         Console.WriteLine($"{el.Name} - {el.Count}шт.");
+    //     }
+    // }
+
+    public Product? FindProduct (string name)
+    {
+       return products.FirstOrDefault(p => p.Name.ToLower() == name.ToLower());
+    }
+
+    public bool DeleteProduct(string name)
+    {
+        Product product = FindProduct(name);
+
+        if (product != null)
+        {
+            products.Remove(product);
+            return true;
+        }
+
+        return false;
+    }
+    
+    public void ShowCountList()
+    {
+        Console.WriteLine($"Колиечство товаров: {products.Count}");
+    }
+
+    public bool AddProductCount(string name, int amount)
+    {
+        Product product = FindProduct(name);
+
+        if (product != null)
+        {
+           return product.Add(amount);
+        }
+        
+        return false;
+    }
+
+    public bool RemoveProductCount(string name, int amount)
+    {
+        Product product = FindProduct(name);
+
+        if (product != null)
+        {
+            return product.Remove(amount);
+        }
+
+        return false;
+    }
+
+    public void ClearList()
+    {
+        products.Clear();
+    }
+
+    public bool ContainsProduct(string name)
+    {
+        return FindProduct(name) != null;
+    }
+
+    public List<Product> FindProductByCount(int minCount)
+    {
+        return products
+        .Where(p => p.Count >= minCount)
+        .ToList();
+    }
+
+    public List<string> GetProductNames()
+    {
+        return products
+        .Select(p => p.Name)
+        .ToList();
+    }
+
+    public List<Product> GetProductsSortedByCount()
+    {
+        return products
+        .OrderBy(p => p.Count)
+        .ToList();
+    }
+
+    public List<Product> GetProductsSortedByNameAndCount()
+    {
+        return products
+        .OrderBy(p => p.Count)
+        .ThenBy(p => p.Name)
+        .ToList();
+    }
+
+    public List<string> GetProductNamesByCount(int minCount)
+    {
+        return products
+        .Where(p => p.Count >= minCount)
+        .OrderByDescending(p => p.Count)
+        .Select(p => p.Name)
+        .ToList();
     }
 }
